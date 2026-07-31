@@ -1,11 +1,12 @@
-// Base REST API Client with Dynamic Host Detection, Timeout & Error Handling
+// Base REST API Client with Clean Host Detection, Timeout & Error Handling
 
 const getApiBaseUrl = () => {
-  // If running locally in browser, automatically target local backend
+  // If running locally on laptop, target local backend port 5000
   if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
     return 'http://localhost:5000/api';
   }
-  return import.meta.env.VITE_API_URL || localStorage.getItem('iot_server_url') || 'https://accident-detection-rescue.onrender.com/api';
+  // On Vercel or deployed site, always target Render production backend
+  return import.meta.env.VITE_API_URL || 'https://accident-detection-rescue.onrender.com/api';
 };
 
 const fetchWithTimeout = async (url, options = {}, timeoutMs = 10000) => {
