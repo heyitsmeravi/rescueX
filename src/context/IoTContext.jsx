@@ -23,58 +23,52 @@ export const IoTProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+
   const [contacts, setContacts] = useState([
     {
       id: "cnt-1",
-      name: "Priya Sharma (Wife)",
-      relationship: "Family / Spouse",
-      phone: "+91 98765 43210",
+      name: "Primary Dispatch Contact",
+      relationship: "Emergency Dispatch",
+      phone: "+91 95087 78007",
       priority: "Primary (1)",
       smsEnabled: true,
       callEnabled: true
     },
     {
       id: "cnt-2",
-      name: "Emergency Control Center 112",
+      name: "National Emergency Service 112",
       relationship: "National Dispatch Center",
-      phone: "112 / +91 80 112 000",
+      phone: "112",
       priority: "Critical (1)",
-      smsEnabled: true,
-      callEnabled: true
-    },
-    {
-      id: "cnt-3",
-      name: "City Hospital Emergency Response",
-      relationship: "Nearest Medical Facility",
-      phone: "+91 80 2345 6789",
-      priority: "Medical (1)",
       smsEnabled: true,
       callEnabled: true
     }
   ]);
 
   const [vehicleInfo, setVehicleInfo] = useState({
-    vehicleNumber: "KA-01-EQ-9924",
-    ownerName: "Dr. Rajesh Kumar",
-    driverName: "Vikram Sharma",
-    model: "Tesla Model Y Performance",
-    vehicleType: "Electric SUV",
+    vehicleNumber: "VEH-IOT-9924",
+    ownerName: "Vehicle Fleet Owner",
+    driverName: "Assigned Driver",
+    model: "Smart Vehicle IoT System",
+    vehicleType: "IoT Connected Vehicle",
     vin: "5YJYGDEF8NF928104",
-    engineStatus: "Running (Optimal)",
-    fuelLevel: 86,
-    distanceTravelled: 4280.5,
-    avgSpeed: 48.2,
-    maxSpeed: 118.0,
-    currentTripDistance: 34.2,
-    currentTripDuration: "42 mins"
+    engineStatus: "Standby",
+    fuelLevel: 100,
+    distanceTravelled: 0.0,
+    avgSpeed: 0.0,
+    maxSpeed: 0.0,
+    currentTripDistance: 0.0,
+    currentTripDuration: "0 mins"
   });
 
-  // Combine live sensor and GPS data
+  // Ensure live Socket.IO sensorData and MongoDB properties map correctly to dashboard
   const telemetry = {
     ...sensorData,
+    speed: sensorData.speed !== undefined ? sensorData.speed : (sensorData.gps?.speed || 0.0),
+    impactForce: sensorData.impactForce !== undefined ? sensorData.impactForce : (sensorData.impact?.force || 0.0),
     gps: {
-      ...sensorData.gps,
-      ...gpsData
+      ...gpsData,
+      ...sensorData.gps
     }
   };
 
@@ -94,7 +88,7 @@ export const IoTProvider = ({ children }) => {
   // Actions
   const triggerAccident = (severity = 'Critical') => {
     triggerManualAlert(severity);
-    addToast(`🚨 ACCIDENT DETECTED! (${severity} Impact Severity)`, 'error');
+    addToast(`🚨 HARDWARE ALARM ACTIVE! (${severity} Impact Severity)`, 'error');
   };
 
   const resolveAccident = () => {
@@ -115,7 +109,7 @@ export const IoTProvider = ({ children }) => {
   };
 
   const shareLiveLocation = () => {
-    if (navigator.clipboard) {
+    if (navigator.clipboard && telemetry.gps?.lat && telemetry.gps?.lng) {
       navigator.clipboard.writeText(`https://maps.google.com/?q=${telemetry.gps.lat},${telemetry.gps.lng}`);
     }
     addToast('📍 GPS tracking link copied & shared!', 'success');
@@ -144,8 +138,8 @@ export const IoTProvider = ({ children }) => {
         isAccidentActive: alertState.isAccidentActive,
         accidentSeverity: alertState.accidentSeverity,
         emergencyCountdown: alertState.isAccidentActive ? 0 : 10,
-        isOnline: connectionStatus.iotDevice || connectionStatus.socket || connectionStatus.backend,
-        ping: connectionStatus.lastPing ? Math.floor(Math.random() * 10 + 20) : 24,
+        isOnline: connectionStatus.iotDevice || (telemetry.lastUpdated && Date.now() - new Date(telemetry.lastUpdated).getTime() < 15000),
+        ping: connectionStatus.lastPing ? 24 : 0,
         vehicleInfo,
         setVehicleInfo,
         contacts,

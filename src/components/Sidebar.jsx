@@ -50,17 +50,17 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, isMobileOpen, setIsMobileOpen })
       >
         {/* Brand Header */}
         <div>
-          <div className="flex items-center justify-between h-20 px-4 border-b border-slate-800/80">
+          <div className="flex items-center justify-between h-20 px-3 border-b border-slate-800/80">
             <NavLink to="/" className="flex items-center gap-3 overflow-hidden">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-white shrink-0 shadow-lg ${
+              <div className={`w-11 h-11 rounded-xl flex items-center justify-center font-black text-white shrink-0 shadow-lg ${
                 isAccidentActive
                   ? 'bg-gradient-to-br from-rose-500 to-red-700 animate-pulse shadow-rose-950/80'
                   : 'bg-gradient-to-br from-blue-600 to-indigo-700 shadow-blue-950/80'
               }`}>
-                {isAccidentActive ? <AlertOctagon className="w-6 h-6 animate-spin" /> : <Radio className="w-6 h-6" />}
+                {isAccidentActive ? <AlertOctagon className="w-5 h-5 animate-spin" /> : <Radio className="w-5 h-5" />}
               </div>
               {!isCollapsed && (
-                <div className="flex flex-col">
+                <div className="flex flex-col truncate">
                   <span className="font-black tracking-wider text-sm bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent uppercase">
                     IOT OPERATOR
                   </span>
@@ -71,7 +71,7 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, isMobileOpen, setIsMobileOpen })
               )}
             </NavLink>
 
-            {/* Mobile Close */}
+            {/* Mobile Close Button */}
             <button
               onClick={() => setIsMobileOpen(false)}
               className="lg:hidden p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
@@ -92,15 +92,15 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, isMobileOpen, setIsMobileOpen })
           {isAccidentActive && (
             <NavLink
               to="/accident-history"
-              className="m-3 p-3 bg-gradient-to-r from-rose-600 to-red-700 rounded-xl flex items-center gap-3 text-white font-extrabold shadow-lg shadow-rose-950/80 animate-pulse border border-rose-400/50"
+              className="m-2 p-2.5 bg-gradient-to-r from-rose-600 to-red-700 rounded-xl flex items-center justify-center gap-2 text-white font-extrabold shadow-lg shadow-rose-950/80 animate-pulse border border-rose-400/50"
             >
               <AlertOctagon className="w-5 h-5 shrink-0" />
-              {!isCollapsed && <span className="text-xs tracking-wider">HARDWARE ALARM ACTIVE</span>}
+              {!isCollapsed && <span className="text-xs tracking-wider truncate">ALARM ACTIVE</span>}
             </NavLink>
           )}
 
           {/* Navigation Links */}
-          <nav className="p-3 space-y-1 overflow-y-auto max-h-[calc(100vh-200px)]">
+          <nav className="p-2 space-y-1 overflow-y-auto max-h-[calc(100vh-200px)]">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = location.pathname === item.path;
@@ -110,20 +110,24 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, isMobileOpen, setIsMobileOpen })
                   key={item.path}
                   to={item.path}
                   onClick={() => setIsMobileOpen(false)}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group relative ${
+                  className={`flex items-center rounded-xl transition-all duration-200 group relative ${
                     isActive
                       ? 'bg-blue-600/20 text-blue-400 font-bold border border-blue-500/40 shadow-lg shadow-blue-950/40'
                       : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 font-medium'
                   }`}
                 >
-                  <Icon className={`w-5 h-5 shrink-0 transition-transform group-hover:scale-110 ${
-                    isActive ? 'text-blue-400' : 'text-slate-400 group-hover:text-slate-200'
-                  }`} />
+                  {/* Perfectly Centered Icon Wrapper */}
+                  <div className="w-12 h-12 flex items-center justify-center shrink-0">
+                    <Icon className={`w-5 h-5 transition-transform group-hover:scale-110 ${
+                      isActive ? 'text-blue-400' : 'text-slate-400 group-hover:text-slate-200'
+                    }`} />
+                  </div>
 
                   {!isCollapsed && (
-                    <span className="text-xs tracking-wide truncate">{item.label}</span>
+                    <span className="text-xs tracking-wide truncate pr-3">{item.label}</span>
                   )}
 
+                  {/* Tooltip on Collapsed Hover */}
                   {isCollapsed && (
                     <div className="absolute left-full ml-3 px-3 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-xl border border-slate-800 whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
                       {item.label}

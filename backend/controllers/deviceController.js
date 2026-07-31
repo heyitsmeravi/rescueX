@@ -20,7 +20,7 @@ export const postLiveTelemetry = async (req, res, next) => {
 export const getDeviceStatus = async (req, res, next) => {
   try {
     const { deviceId = 'ESP32-01' } = req.query;
-    let device = await Device.findOne({ deviceId });
+    let device = await Device.findOne().sort({ updatedAt: -1 });
 
     if (!device) {
       return res.status(200).json({
@@ -37,14 +37,14 @@ export const getDeviceStatus = async (req, res, next) => {
       });
     }
 
-    // Mark offline if last telemetry packet arrived more than 10 seconds ago
     const isRecentlyActive = device.lastSeen && (Date.now() - new Date(device.lastSeen).getTime() < 10000);
-    device.isOnline = !!isRecentlyActive;
-    if (!isRecentlyActive) {
-      device.status = 'Offline (Waiting for Hardware Stream)';
-    }
+    const devObj = device.toObject ? device.toObject() : { ...device };
 
-    return res.status(200).json(device);
+    return res.status(200).json({
+      ...devObj,
+      isOnline: !!isRecentlyActive,
+      status: isRecentlyActive ? 'Active' : 'Offline (Waiting for Hardware Stream)'
+    });
   } catch (error) {
     next(error);
   }
@@ -53,14 +53,16 @@ export const getDeviceStatus = async (req, res, next) => {
 export const getLatestTelemetry = async (req, res, next) => {
   try {
     const latest = await Telemetry.findOne().sort({ createdAt: -1 });
-    const isRecentlyActive = latest && (Date.now() - new Date(latest.createdAt || latest.timestamp).getTime() < 10000);
 
-    if (!isRecentlyActive) {
+    if (!latest) {
       return res.status(200).json({
+        deviceId: 'ESP32-01',
+        deviceOnline: false,
+        lastSeen: null,
         vehicleId: 'VEH-IOT-9924',
         speed: 0.0,
         impactForce: 0.0,
-        accelerometer: { x: 0.0, y: 0.0, z: 0.0 },
+        accelerometer: { x: 0.0, y: 0.0, z: 9.81 },
         gyroscope: { roll: 0.0, pitch: 0.0, yaw: 0.0 },
         gps: { lat: 0.0, lng: 0.0, alt: 0, direction: '--', locationName: 'Waiting for Arduino GPS Stream...', satellites: 0, status: 'Disconnected' },
         battery: { level: 0, voltage: 0.0, charging: false },
@@ -71,7 +73,15 @@ export const getLatestTelemetry = async (req, res, next) => {
       });
     }
 
-    return res.status(200).json(latest);
+    const latestObj = latest.toObject ? latest.toObject() : { ...latest };
+    const lastSeenTime = latest.createdAt || latest.timestamp;
+    const deviceOnline = lastSeenTime ? (Date.now() - new Date(lastSeenTime).getTime() < 10000) : false;
+
+    return res.status(200).json({
+      ...latestObj,
+      deviceOnline,
+      lastSeen: lastSeenTime
+    });
   } catch (error) {
     next(error);
   }
@@ -79,7 +89,7 @@ export const getLatestTelemetry = async (req, res, next) => {
 
 export const getTelemetryHistory = async (req, res, next) => {
   try {
-    const { limit = 50 } = req.query;
+    const { limit = 100 } = req.query;
     const history = await Telemetry.find()
       .sort({ createdAt: -1 })
       .limit(parseInt(limit));
@@ -92,18 +102,20 @@ export const getTelemetryHistory = async (req, res, next) => {
 export const getDeviceLocation = async (req, res, next) => {
   try {
     const latest = await Telemetry.findOne().sort({ createdAt: -1 });
-    const isRecentlyActive = latest && (Date.now() - new Date(latest.createdAt || latest.timestamp).getTime() < 10000);
 
-    const location = isRecentlyActive ? latest.gps : {
-      lat: 0.0,
-      lng: 0.0,
-      alt: 0,
-      direction: '--',
-      locationName: 'Waiting for Arduino GPS Stream...',
-      satellites: 0,
-      status: 'Disconnected'
-    };
-    return res.status(200).json(location);
+    if (!latest) {
+      return res.status(200).json({
+        lat: 0.0,
+        lng: 0.0,
+        alt: 0,
+        direction: '--',
+        locationName: 'Waiting for Arduino GPS Stream...',
+        satellites: 0,
+        status: 'Disconnected'
+      });
+    }
+
+    return res.status(200).json(latest.gps);
   } catch (error) {
     next(error);
   }

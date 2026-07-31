@@ -12,9 +12,10 @@ export const useSensors = () => {
       if (data) setSensorData(prev => ({ ...prev, ...data }));
     });
 
-    // Subscribe to live telemetry stream
+    // Subscribe to live telemetry stream from Socket.IO
     const unsubscribe = realtimeIoTService.subscribe('telemetry', (payload) => {
       if (payload) {
+        console.log('⚡ [SOCKET.IO] Live Telemetry Received:', payload);
         setSensorData(prev => ({
           ...prev,
           ...payload,

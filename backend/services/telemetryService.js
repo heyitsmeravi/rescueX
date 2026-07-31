@@ -8,8 +8,7 @@ import { broadcastSocketEvent } from '../socket/socketHandler.js';
 
 export const processLiveTelemetry = async (packet) => {
   // 1. Fuse sensor data into unified Vehicle State
-  console.log("Received Packet:");
-    console.log(packet);
+  console.log("🟢 [HARDWARE INGESTION] Received Packet from Device:", packet.deviceId);
   const vehicleState = fuseSensorData(packet);
 
   // 2. Evaluate Rule-Based Accident Detection Engine
@@ -76,7 +75,7 @@ export const processLiveTelemetry = async (packet) => {
 
   await telemetryRecord.save();
 
-  // 5. Update Device Registry
+  // 5. Update Device Registry in MongoDB
   await Device.findOneAndUpdate(
     { deviceId: packet.deviceId },
     {
@@ -96,9 +95,11 @@ export const processLiveTelemetry = async (packet) => {
     await handleEmergencyWorkflow(accidentResult, packet, vehicleState);
   }
 
+  const hasGpsLock = !!(packet.gps && (packet.gps.lat !== 0 || packet.gps.lng !== 0 || (packet.gps.satellites || 0) > 0));
+
   // 7. Broadcast Socket.IO Realtime Telemetry Event to React Frontend
   broadcastSocketEvent('device-data', {
-    telemetry: telemetryRecord,
+    telemetry: telemetryRecord.toObject ? telemetryRecord.toObject() : telemetryRecord,
     vehicleState,
     accidentResult,
     prediction,
@@ -108,13 +109,14 @@ export const processLiveTelemetry = async (packet) => {
       iotDevice: true,
       mqtt: true,
       socket: true,
-      gps: (packet.gps?.satellites || 0) > 0,
+      gps: hasGpsLock,
       internet: true,
       lastPing: new Date()
     }
   });
 
-  console.log("✅ Socket event emitted");
+  console.log("⚡ [SOCKET.IO BROADCAST] device-data emitted to all connected dashboards");
+
   return {
     success: true,
     telemetry: telemetryRecord,

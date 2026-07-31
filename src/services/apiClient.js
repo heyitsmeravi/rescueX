@@ -1,7 +1,11 @@
-// Base REST API Client with AbortController Timeout, Error Handling, and Retry Support
+// Base REST API Client with Dynamic Host Detection, Timeout & Error Handling
 
 const getApiBaseUrl = () => {
-  return import.meta.env.VITE_API_URL || localStorage.getItem('iot_server_url') || 'http://localhost:5000/api';
+  // If running locally in browser, automatically target local backend
+  if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    return 'http://localhost:5000/api';
+  }
+  return import.meta.env.VITE_API_URL || localStorage.getItem('iot_server_url') || 'https://accident-detection-rescue.onrender.com/api';
 };
 
 const fetchWithTimeout = async (url, options = {}, timeoutMs = 10000) => {

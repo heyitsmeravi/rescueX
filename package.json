@@ -10,7 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@serialport/parser-readline": "^13.0.0",
     "@tailwindcss/vite": "^4.3.3",
+    "axios": "^1.18.1",
     "clsx": "^2.1.1",
     "framer-motion": "^12.42.2",
     "leaflet": "^1.9.4",
@@ -21,6 +23,7 @@
     "react-leaflet": "^5.0.0",
     "react-router-dom": "^7.18.1",
     "recharts": "^3.10.0",
+    "serialport": "^13.0.0",
     "socket.io-client": "^4.8.3",
     "tailwind-merge": "^3.6.0",
     "tailwindcss": "^4.3.3"
@@ -35,5 +38,18 @@
   },
   "optionalDependencies": {
     "@rolldown/binding-win32-x64-msvc": "^1.2.0"
-  }
+  },
+  "description": "This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.",
+  "main": "simulator.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/heyitsmeravi/rescueX.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/heyitsmeravi/rescueX/issues"
+  },
+  "homepage": "https://github.com/heyitsmeravi/rescueX#readme"
 }

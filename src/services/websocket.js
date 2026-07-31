@@ -1,5 +1,12 @@
 import { io } from 'socket.io-client';
 
+const getSocketUrl = () => {
+  if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    return 'http://localhost:5000';
+  }
+  return import.meta.env.VITE_SOCKET_URL || 'https://accident-detection-rescue.onrender.com';
+};
+
 class RealtimeIoTService {
   constructor() {
     this.socket = null;
@@ -12,7 +19,7 @@ class RealtimeIoTService {
       connection: []
     };
     this.isConnected = false;
-    this.serverUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+    this.serverUrl = getSocketUrl();
 
     this.connect();
   }
@@ -21,6 +28,8 @@ class RealtimeIoTService {
     if (this.socket) {
       this.socket.disconnect();
     }
+
+    this.serverUrl = getSocketUrl();
 
     this.socket = io(this.serverUrl, {
       transports: ['websocket', 'polling'],
@@ -38,6 +47,8 @@ class RealtimeIoTService {
     });
 
     this.socket.on('device-data', (data) => {
+      console.log('⚡ [SOCKET.IO INCOMING] device-data event:', data);
+
       if (data.telemetry) {
         this.emit('telemetry', data.telemetry);
       }
@@ -50,9 +61,13 @@ class RealtimeIoTService {
       if (data.connectionStatus) {
         this.emit('connection', data.connectionStatus);
       }
+      if (data.accidentResult) {
+        this.emit('alert', data.accidentResult);
+      }
     });
 
     this.socket.on('accident-update', (data) => {
+      console.log('🚨 [SOCKET.IO INCOMING] accident-update event:', data);
       this.emit('alert', data);
     });
 
@@ -81,7 +96,6 @@ class RealtimeIoTService {
     if (!this.listeners[channel]) this.listeners[channel] = [];
     this.listeners[channel].push(callback);
 
-    // Clean unsubscribe function
     return () => {
       this.listeners[channel] = this.listeners[channel].filter(cb => cb !== callback);
     };

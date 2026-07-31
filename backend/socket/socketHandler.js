@@ -1,4 +1,5 @@
 import { Server } from 'socket.io';
+import Device from '../models/Device.js';
 
 let ioInstance = null;
 
@@ -10,16 +11,20 @@ export const initSocketServer = (httpServer, corsOptions) => {
     }
   });
 
-  ioInstance.on('connection', (socket) => {
+  ioInstance.on('connection', async (socket) => {
     console.log(`🟢 React Frontend Client Connected via Socket.IO: ${socket.id}`);
+
+    // Check if Arduino / ESP32 hardware transmitted telemetry within last 10s
+    let device = await Device.findOne().sort({ updatedAt: -1 });
+    const isHardwareActive = device && device.lastSeen && (Date.now() - new Date(device.lastSeen).getTime() < 10000);
 
     socket.emit('connection_status', {
       frontend: true,
       backend: true,
       socket: true,
-      mqtt: true,
-      iotDevice: true,
-      gps: true,
+      mqtt: false,
+      iotDevice: !!isHardwareActive,
+      gps: !!isHardwareActive,
       internet: true,
       lastPing: new Date()
     });

@@ -1,4 +1,4 @@
-// Middleware for validating raw ESP32 packet integrity
+// Middleware for validating raw ESP32 / Arduino packet integrity
 
 export const validatePacket = (req, res, next) => {
   const packet = req.body;
@@ -18,20 +18,14 @@ export const validatePacket = (req, res, next) => {
     });
   }
 
-  // 2. Validate Accelerometer
-  if (!packet.accelerometer || typeof packet.accelerometer.x !== 'number' || typeof packet.accelerometer.y !== 'number' || typeof packet.accelerometer.z !== 'number') {
-    return res.status(400).json({
-      error: 'Validation Error',
-      message: 'Missing or malformed 3-axis accelerometer data (x, y, z required as numbers)'
-    });
+  // 2. Validate Accelerometer (Optional default if missing)
+  if (!packet.accelerometer) {
+    packet.accelerometer = { x: 0, y: 0, z: 9.81 };
   }
 
-  // 3. Validate Gyroscope
-  if (!packet.gyroscope || typeof packet.gyroscope.roll !== 'number' || typeof packet.gyroscope.pitch !== 'number' || typeof packet.gyroscope.yaw !== 'number') {
-    return res.status(400).json({
-      error: 'Validation Error',
-      message: 'Missing or malformed 3-axis gyroscope data (roll, pitch, yaw required as numbers)'
-    });
+  // 3. Optional Gyroscope fallback (For ADXL335 hardware)
+  if (!packet.gyroscope) {
+    packet.gyroscope = { roll: 0, pitch: 0, yaw: 0 };
   }
 
   // 4. Validate GPS Coordinates
